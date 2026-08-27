@@ -148,7 +148,10 @@ MIDDLEWARE = [
     "hc.accounts.middleware.TeamAccessMiddleware",
 ]
 
-if envbool("USE_GZIP_MIDDLEWARE", "False"):
+# Compress dynamic responses (HTML, JSON) by default. Django's GZipMiddleware
+# includes the "Heal the BREACH" mitigation, and the dashboard pages are large
+# enough (tens of KB) that compression is a significant first-load win.
+if envbool("USE_GZIP_MIDDLEWARE", "True"):
     MIDDLEWARE.append("django.middleware.gzip.GZipMiddleware")
 
 AUTHENTICATION_BACKENDS = [
@@ -294,7 +297,7 @@ STATICFILES_FINDERS = (
 )
 COMPRESS_OFFLINE = True
 COMPRESS_CSS_HASHING_METHOD = "content"
-COMPRESS_STORAGE = "compressor.storage.GzipCompressorFileStorage"
+COMPRESS_STORAGE = "hc.lib.storage.GzipBrotliCompressorFileStorage"
 # Use CssRelativeFilter instead of CssAbsoluteFilter to fix
 # icon font loading when serving Healthchecks from a subdirectory
 COMPRESS_FILTERS = {

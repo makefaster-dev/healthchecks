@@ -224,10 +224,18 @@
 
 {% endblock %}
 
+{% block base_scripts %}{% endblock %}
+
 {% block scripts %}
 <script id="common-timezones" type="data">{{ common_timezones|join:"," }}</script>
 <script id="all-timezones" type="data">{{ timezones|join:"," }}</script>
+{# The scripts only power interactions (menus, filters, modals, live refresh), #}
+{# so they are kept out of the critical rendering path: the bundle sits in an  #}
+{# inert template element and is injected once the page has loaded.            #}
+<template id="page-scripts">
 {% compress js %}
+<script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.min.js' %}"></script>
 <script src="{% static 'js/tom-select.popular.min.js' %}"></script>
 <script src="{% static 'js/nouislider.min.js' %}"></script>
 <script src="{% static 'js/purify.min.js' %}"></script>
@@ -240,4 +248,15 @@
 <script src="{% static 'js/add-check-modal.js' %}"></script>
 <script src="{% static 'js/slug-suggestions.js' %}"></script>
 {% endcompress %}
+</template>
+<script>
+window.addEventListener("load", function() {
+    document.getElementById("page-scripts").content.querySelectorAll("script").forEach(function(tpl) {
+        var s = document.createElement("script");
+        s.src = tpl.src;
+        s.async = false;
+        document.body.appendChild(s);
+    });
+});
+</script>
 {% endblock %}
