@@ -34,6 +34,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import get_template
 from django.urls import reverse
 from django.utils.timezone import now
+from django.views.decorators.cache import cache_control
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django_stubs_ext import WithAnnotations
@@ -220,6 +221,9 @@ def _status_match(check: Check, statuses: set[str]) -> bool:
 
 
 @login_required
+# The dashboard live-updates through the refresh endpoint, so a briefly
+# stale cached HTML shell is corrected client-side within seconds.
+@cache_control(private=True, max_age=15)
 def checks(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
     _refresh_last_active_date(request)
     project, rw = _get_project_for_user(request, code)
